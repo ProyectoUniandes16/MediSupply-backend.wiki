@@ -326,23 +326,6 @@ Todos los campos marcados como obligatorios deben estar presentes y no vacíos.
 - **Concurrent uploads**: 10
 - **Supported formats**: PDF, JPG, JPEG, PNG
 
-### Database Performance
-- **NIT uniqueness check**: < 50ms
-- **Provider registration**: < 2s (including file upload)
-
 ---
 
-## 🔄 Versionado
 
-- **Versión actual**: v1.0
-- **Compatibilidad**: Backwards compatible
-- **Deprecation policy**: 6 months notice
-
----
-
-## 📞 Soporte
-
-Para reportar issues o solicitar nuevas funcionalidades:
-- **GitHub Issues**: [Link al repositorio]
-- **Email**: support@medisupply.com
-- **Documentación**: [Wiki del proyecto]
