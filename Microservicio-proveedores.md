@@ -1,4 +1,3 @@
-# Contratos API - Microservicio de Proveedores
 
 ## 📋 Información General
 
