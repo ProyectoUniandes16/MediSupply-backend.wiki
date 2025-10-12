@@ -27,6 +27,15 @@ JSON ARRAY
 }
 ```
 
+### Error
+
+```json
+{
+"mensaje":"Este es un mensaje de error",
+"codigo":"MENSAJE_ERROR"
+}
+```
+
 
 # Web BFF
 
