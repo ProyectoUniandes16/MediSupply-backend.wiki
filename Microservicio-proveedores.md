@@ -315,6 +315,275 @@ Todos los campos marcados como obligatorios deben estar presentes y no vacíos.
 
 ---
 
+### 3. Consultar Proveedor
+
+Endpoints para consultar, buscar y filtrar proveedores según los requerimientos de la Historia de Usuario KAN-92.
+
+**Base URL**: `/api/proveedores`
+
+---
+
+## 🔍 1. Listar y Buscar Proveedores
+
+### `GET /api/proveedores/`
+
+Lista todos los proveedores con capacidad de búsqueda, filtros y paginación.
+
+### Parámetros de Query (Todos Opcionales)
+
+| Parámetro | Tipo | Descripción | Ejemplo |
+|-----------|------|-------------|---------|
+| `nombre` | string | Búsqueda parcial por nombre (case-insensitive) | `nombre=Farmacorp` |
+| `pais` | string | Filtro exacto por país (case-insensitive) | `pais=Colombia` |
+| `estado` | string | Estado del proveedor: `Activo` o `Inactivo` | `estado=Activo` |
+| `estado_certificacion` | string | Estado de certificaciones: `vigente`, `sin_certificaciones`, `vencida`, `en_revision` | `estado_certificacion=vigente` |
+| `pagina` | integer | Número de página (default: 1) | `pagina=2` |
+| `por_pagina` | integer | Items por página (default: 20, max: 100) | `por_pagina=50` |
+
+### Ejemplo de Solicitud
+
+```bash
+# Listar todos los proveedores (primera página)
+curl -X GET "http://localhost:5000/api/proveedores/"
+
+# Buscar por nombre
+curl -X GET "http://localhost:5000/api/proveedores/?nombre=Farmacorp"
+
+# Filtrar por país
+curl -X GET "http://localhost:5000/api/proveedores/?pais=Colombia"
+
+# Filtrar por estado de certificación
+curl -X GET "http://localhost:5000/api/proveedores/?estado_certificacion=vigente"
+
+# Filtros combinados con paginación
+curl -X GET "http://localhost:5000/api/proveedores/?pais=Colombia&estado_certificacion=vigente&pagina=1&por_pagina=20"
+
+# Proveedores activos de México
+curl -X GET "http://localhost:5000/api/proveedores/?pais=México&estado=Activo"
+```
+
+### Respuesta Exitosa (200 OK)
+
+```json
+{
+  "mensaje": "Proveedores obtenidos exitosamente",
+  "data": [
+    {
+      "id": 1,
+      "nombre": "Farmacorp S.A.S.",
+      "nit": "900123456",
+      "pais": "Colombia",
+      "estado": "Activo",
+      "email": "contacto@farmacorp.com",
+      "telefono": "+57 1 234 5678",
+      "nombre_contacto": "María González",
+      "direccion": "Calle 100 #15-20, Bogotá",
+      "estado_certificacion": "vigente",
+      "total_certificaciones": 2,
+      "fecha_registro": "2024-01-15T10:30:00"
+    },
+    {
+      "id": 3,
+      "nombre": "Laboratorios Andinos",
+      "nit": "700456789",
+      "pais": "Colombia",
+      "estado": "Activo",
+      "email": "info@labandinos.co",
+      "telefono": "+57 4 444 5555",
+      "nombre_contacto": "Ana Mendoza",
+      "direccion": "Carrera 50 #30-15, Medellín",
+      "estado_certificacion": "sin_certificaciones",
+      "total_certificaciones": 0,
+      "fecha_registro": "2024-02-20T14:15:00"
+    }
+  ],
+  "paginacion": {
+    "total": 2,
+    "pagina": 1,
+    "por_pagina": 20,
+    "total_paginas": 1
+  }
+}
+```
+
+### Respuesta Sin Resultados (200 OK)
+
+```json
+{
+  "mensaje": "Proveedores obtenidos exitosamente",
+  "data": [],
+  "paginacion": {
+    "total": 0,
+    "pagina": 1,
+    "por_pagina": 20,
+    "total_paginas": 0
+  }
+}
+```
+
+### Respuesta de Error - Parámetros Inválidos (400)
+
+```json
+{
+  "error": "Los parámetros 'pagina' y 'por_pagina' deben ser números enteros válidos",
+  "codigo": "PARAMETROS_INVALIDOS"
+}
+```
+
+### Respuesta de Error - Error Interno (500)
+
+```json
+{
+  "error": "Error al obtener proveedores: [mensaje de error]",
+  "codigo": "ERROR_INTERNO"
+}
+```
+
+---
+
+## 📄 2. Obtener Detalle de Proveedor
+
+### `GET /api/proveedores/{proveedor_id}`
+
+Obtiene la información completa de un proveedor específico, incluyendo información fiscal, contacto, certificaciones e historial.
+
+### Parámetros de Ruta
+
+| Parámetro | Tipo | Descripción | Ejemplo |
+|-----------|------|-------------|---------|
+| `proveedor_id` | integer | ID del proveedor | `1` |
+
+### Ejemplo de Solicitud
+
+```bash
+# Obtener detalle del proveedor con ID 1
+curl -X GET "http://localhost:5000/api/proveedores/1"
+
+# Con autenticación (futuro)
+curl -X GET "http://localhost:5000/api/proveedores/1" \
+  -H "Authorization: Bearer {token}"
+```
+
+### Respuesta Exitosa (200 OK)
+
+```json
+{
+  "mensaje": "Proveedor obtenido exitosamente",
+  "data": {
+    "id": 1,
+    "nombre": "Farmacorp S.A.S.",
+    "estado": "Activo",
+    "fecha_registro": "2024-01-15T10:30:00",
+    "informacion_fiscal": {
+      "nit": "900123456",
+      "pais": "Colombia",
+      "regimen": "Común"
+    },
+    "contacto": {
+      "nombre_contacto": "María González",
+      "email": "contacto@farmacorp.com",
+      "telefono": "+57 1 234 5678",
+      "direccion": "Calle 100 #15-20, Bogotá"
+    },
+    "estado_certificacion": "vigente",
+    "certificaciones": [
+      {
+        "id": 1,
+        "nombre_archivo": "certificacion_sanitaria.pdf",
+        "tipo_certificacion": "sanitaria",
+        "tamaño_archivo": 524288,
+        "tamaño_mb": 0.5,
+        "fecha_subida": "2024-01-15T11:00:00"
+      },
+      {
+        "id": 2,
+        "nombre_archivo": "certificacion_calidad.pdf",
+        "tipo_certificacion": "calidad",
+        "tamaño_archivo": 327680,
+        "tamaño_mb": 0.31,
+        "fecha_subida": "2024-01-15T11:05:00"
+      }
+    ],
+    "historial_compras": {
+      "total_ordenes": 0,
+      "monto_total": 0.0,
+      "ultima_compra": null
+    }
+  }
+}
+```
+
+### Respuesta de Error - No Encontrado (404)
+
+```json
+{
+  "error": "Proveedor no encontrado",
+  "codigo": "PROVEEDOR_NO_ENCONTRADO"
+}
+```
+
+### Respuesta de Error - Error Interno (500)
+
+```json
+{
+  "error": "Error al obtener proveedor: [mensaje de error]",
+  "codigo": "ERROR_INTERNO"
+}
+```
+
+---
+
+## 🎯 Casos de Uso Según HU KAN-92
+
+### Caso 1: Búsqueda por Nombre
+
+**Escenario**: Como Gestor de Compras, quiero buscar un proveedor por su nombre.
+
+```bash
+# Búsqueda exacta
+curl -X GET "http://localhost:5000/api/proveedores/?nombre=Farmacorp"
+
+# Búsqueda parcial (encuentra "Farmacorp S.A.S.", "Farmacorp Internacional", etc.)
+curl -X GET "http://localhost:5000/api/proveedores/?nombre=Farma"
+```
+
+### Caso 2: Filtro por País
+
+**Escenario**: Como Gestor de Compras, quiero ver solo proveedores de Colombia.
+
+```bash
+curl -X GET "http://localhost:5000/api/proveedores/?pais=Colombia"
+```
+
+### Caso 3: Filtro por Estado de Certificación
+
+**Escenario**: Como Gestor de Compras, quiero ver solo proveedores con certificaciones vigentes.
+
+```bash
+curl -X GET "http://localhost:5000/api/proveedores/?estado_certificacion=vigente"
+```
+
+### Caso 4: Filtros Combinados
+
+**Escenario**: Como Gestor de Compras, quiero ver proveedores activos de México con certificaciones vigentes.
+
+```bash
+curl -X GET "http://localhost:5000/api/proveedores/?pais=México&estado=Activo&estado_certificacion=vigente"
+```
+
+### Caso 5: Consulta de Detalle
+
+**Escenario**: Como Gestor de Compras, quiero ver toda la información de un proveedor para tomar una decisión de compra.
+
+```bash
+curl -X GET "http://localhost:5000/api/proveedores/1"
+```
+
+---
+
+
+---
+
 ## 📊 Métricas y Monitoring
 
 ### Health Check Response Time
