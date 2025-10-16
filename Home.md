@@ -55,3 +55,17 @@ El backbone del bakend están divido en microservicos:
 [Microservicio Vendedores](Micro-Vendedores)
 
 [Microservicio Productos](Microservicio-productos)
+
+
+## Releación de pruertos
+
+|Nombre | Puerto |
+|-------|--------|
+|Autenticación| 5001|
+|Mediador web| 5002|
+|Producto Inventario web| 5003|
+|Mediador movil| 5004 |
+|Producto Inventario movil| 5005|
+|Proveedores | 5006|
+|Vendedores | 5007|
+|Productos|5008|
