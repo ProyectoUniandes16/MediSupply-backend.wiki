@@ -1,118 +1,207 @@
-# Mediador Web BFF
 
-## Descripción General
-El **Mediador Web** es un Backend for Frontend (BFF) desarrollado en Python con Flask. Su función principal es actuar como intermediario entre el frontend y los microservicios del sistema MediSupply, centralizando la lógica de autenticación y la orquestación de solicitudes a los servicios de proveedores y otros módulos.
+# Documentación de Mediador Web y Producto Inventario Web
 
-## Características Principales
-- **Health check**: Endpoint `/health` para verificar el estado del servicio.
-- **Autenticación JWT**: Endpoints `/auth/signup` y `/auth/login` para registro e inicio de sesión de usuarios, gestionando tokens JWT.
-- **BFF para proveedores**: Endpoint `/proveedor` que recibe solicitudes del frontend y las reenvía al microservicio de proveedores, validando el JWT.
-- **Arquitectura modular**: Uso de blueprints para separar la lógica de autenticación, proveedores y health check.
-- **Configuración flexible**: Soporte para variables de entorno y configuración centralizada.
+## mediador-web
 
-## Estructura de Carpetas
-```
-mediador-web/
-├── src/
-│   ├── __init__.py          # Factory function de la app Flask
-│   ├── config/
-│   │   └── config.py        # Configuración de la app
-│   ├── blueprints/
-│   │   ├── auth.py          # Endpoints de autenticación
-│   │   ├── proveedores.py   # Endpoints BFF para proveedores
-│   │   └── health.py        # Endpoint de health check
-│   └── services/
-│       ├── auth.py          # Lógica de negocio de autenticación
-│       └── proveedores.py   # Lógica de negocio de proveedores
-├── app.py                   # Entry point de la app
-└── test/                    # Pruebas unitarias
-```
+### Endpoints principales
 
-## Endpoints Principales
+#### Health Check
+- **GET /health**
+  - **Request:**  Sin parámetros.
+  - **Response:**
+    ```
+    OK
+    ```
+    Status: `200 OK`
 
+#### Autenticación
 
-- **POST `/auth/signup`**  
-  Registra un nuevo usuario.
-  
-  **Request:**
-  ```json
-  {
-    "email": "usuario@ejemplo.com",
-    "password": "password123",
-    "nombre": "Juan",
-    "apellido": "Pérez"
-  }
-  ```
-  **Response:**
-  ```json
-  {
-    "access_token": "<jwt_token>",
-    "user": {
-      "id": 1,
-      "email": "usuario@ejemplo.com",
-      "nombre": "Juan",
-      "apellido": "Pérez"
+- **POST /auth/signup**
+  - **Request:**
+    ```json
+    {
+      "username": "usuario1",
+      "email": "usuario1@email.com",
+      "password": "secreto123"
     }
-  }
-  ```
-
-- **POST `/auth/login`**  
-  Inicia sesión de usuario.
-  
-  **Request:**
-  ```json
-  {
-    "email": "usuario@ejemplo.com",
-    "password": "password123"
-  }
-  ```
-  **Response:**
-  ```json
-  {
-    "access_token": "<jwt_token>",
-    "user": {
-      "id": 1,
-      "email": "usuario@ejemplo.com",
-      "nombre": "Juan",
-      "apellido": "Pérez"
+    ```
+  - **Response (201):**
+    ```json
+    {
+      "id": "123",
+      "username": "usuario1",
+      "email": "usuario1@email.com"
     }
-  }
-  ```
+    ```
+  - **Errores:**
+    ```json
+    {
+      "error": "El usuario ya existe",
+      "codigo": "USUARIO_DUPLICADO"
+    }
+    ```
 
-- **POST `/proveedor`**  
-  Crea un proveedor a través del BFF.
-  
-  **Headers:**
-  ```
-  Authorization: Bearer <jwt_token>
-  ```
-  **Request:**
-  ```json
-  {
-    "nombre": "Proveedor ABC",
-    "email": "contacto@proveedor.com",
-    "telefono": "+1234567890",
-    "nit": "900123456-7"
-  }
-  ```
-  **Response:**
-  ```json
-  {
-    "id": 10,
-    "nombre": "Proveedor ABC",
-    "email": "contacto@proveedor.com",
-    "telefono": "+1234567890",
-    "nit": "900123456-7",
-    "estado": "activo"
-  }
-  ```
+- **POST /auth/login**
+  - **Request:**
+    ```json
+    {
+      "username": "usuario1",
+      "password": "secreto123"
+    }
+    ```
+  - **Response (200):**
+    ```json
+    {
+      "access_token": "<jwt_token>",
+      "user": {
+        "id": "123",
+        "username": "usuario1"
+      }
+    }
+    ```
+  - **Errores:**
+    ```json
+    {
+      "error": "Credenciales inválidas",
+      "codigo": "CREDENCIALES_INVALIDAS"
+    }
+    ```
 
-- **GET `/health`**  
-  Verifica el estado del servicio.
-  
-  **Response:**
-  ```json
-  {
-    "status": "ok"
-  }
-  ```
+#### Proveedores
+
+- **POST /proveedor**
+  - **Request:**
+    Formulario `form-data`:
+    - `nombre` (str)
+    - `nit` (str)
+    - `direccion` (str)
+    - `telefono` (str)
+    - `email` (str)
+    - `certificacion` (file)
+  - **Response (201):**
+    ```json
+    {
+      "data": {
+        "id": "prov-001",
+        "nombre": "Proveedor S.A.",
+        "nit": "900123456",
+        "email": "contacto@proveedor.com"
+      }
+    }
+    ```
+  - **Errores:**
+    ```json
+    {
+      "error": "Ya existe un proveedor con ese NIT",
+      "codigo": "NIT_DUPLICADO"
+    }
+    ```
+
+#### Vendedores
+
+- **POST /vendedor**
+  - **Request:**
+    ```json
+    {
+      "nombre": "Juan Pérez",
+      "cedula": "123456789",
+      "email": "juan@empresa.com"
+    }
+    ```
+  - **Response (201):**
+    ```json
+    {
+      "id": "vend-001",
+      "nombre": "Juan Pérez",
+      "email": "juan@empresa.com"
+    }
+    ```
+  - **Errores:**
+    ```json
+    {
+      "error": "Ya existe un vendedor con esa cédula",
+      "codigo": "CEDULA_DUPLICADA"
+    }
+    ```
+
+---
+
+## producto-inventario-web
+
+### Endpoints principales
+
+#### Health Check
+- **GET /health**
+  - **Request:**  Sin parámetros.
+  - **Response:**
+    ```
+    OK
+    ```
+    Status: `200 OK`
+
+#### Productos
+
+- **POST /producto**
+  - **Request:**
+    Formulario `form-data`:
+    - `nombre` (str)
+    - `codigo_sku` (str)
+    - `categoria` (str)
+    - `precio_unitario` (float)
+    - `condiciones_almacenamiento` (str)
+    - `fecha_vencimiento` (str, YYYY-MM-DD)
+    - `proveedor_id` (str)
+    - `certificacion` (file)
+  - **Response (201):**
+    ```json
+    {
+      "data": {
+        "id": "prod-001",
+        "nombre": "Paracetamol",
+        "codigo_sku": "MED-PARA-500",
+        "categoria": "Medicamento",
+        "precio_unitario": 500,
+        "proveedor_id": "prov-001"
+      }
+    }
+    ```
+  - **Errores controlados (400):**
+    - Campos faltantes:
+      ```json
+      {
+        "error": "Campos faltantes: nombre, categoria",
+        "codigo": "CAMPOS_FALTANTES"
+      }
+      ```
+    - SKU duplicado:
+      ```json
+      {
+        "error": "Ya existe un producto registrado con el SKU MED-PARA-500",
+        "codigo": "SKU_DUPLICADO",
+        "sku": "MED-PARA-500"
+      }
+      ```
+    - Archivos faltantes:
+      ```json
+      {
+        "error": "No se proporcionaron archivos de certificación",
+        "codigo": "ARCHIVOS_FALTANTES"
+      }
+      ```
+  - **Error inesperado (500):**
+    ```json
+    {
+      "error": "Error interno del servidor",
+      "codigo": "ERROR_INESPERADO"
+    }
+    ```
+
+---
+
+## Notas técnicas generales
+- Todos los endpoints protegidos requieren JWT.
+- Los errores controlados se propagan al cliente con su código y mensaje específico.
+- El usuario autenticado se asocia como `usuario_registro` en productos y como creador en proveedores/vendedores.
+- La validación de datos y archivos se realiza antes de delegar la lógica al microservicio externo.
+
+---
