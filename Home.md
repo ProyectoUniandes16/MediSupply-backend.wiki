@@ -4,7 +4,6 @@
 - Workflow: Gitflow (main - develop - feature-branch), la rama main será la rama de release y cada commit en el será por squash siempre desde develop con versionamiento X.Y.Z X= MAJOR Y= MINOR Z= PATCH
 - Toda creación de recursos es con POST
 - Consultas con GET
-- Los APIs deben estar con camel case
 - Las BD deben estar con snake case
 - La autenticación del front con el backend debe ser con JWT.
 
