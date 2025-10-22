@@ -68,7 +68,8 @@ El backbone del bakend están divido en microservicos:
 |Proveedores | 5006|
 |Vendedores | 5007|
 |Productos|5008|
-|Clientes|5009|
+|Inventario|5009|
+|Clientes|5010|
 
 -------------------------------
 # Documentación semanal
