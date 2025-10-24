@@ -36,11 +36,14 @@ Content-Type: application/json
 **Body**
 ```json
 {
-  "identificacion": "CC123",
-  "nombre": "Ana Gomez",
-  "zona": "Norte",
-  "estado": "activo"
+  "nombre": "pr",
+  "apellidos": "ueba",
+  "correo": "tttt@example.com",
+  "telefono": "32165498798",
+  "zona": "Colombia",
+  "telefono": "6012345578"
 }
+
 ```
 **201 Created** → `Vendedor`
 
