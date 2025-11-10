@@ -1,4 +1,5 @@
 POST /visitas-vendedor
+
 {
   "cliente_id": 101,
   "vendedor_id": "b3d2fb56-9e2f-4f8b-8caf-1234567890ab",
